@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据处理 - LIN协议数据处理平台</title>
+    <script>
+        // 页面加载前初始化主题，避免闪烁
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.add(`theme-${savedTheme}`);
+        })();
+    </script>
+    <style>
+        /* 内联主题样式，确保CSS加载前无闪烁 */
+        .theme-dark {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-dark body {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-light {
+            background-color: #a67c52;
+            color: #333333;
+        }
+        .theme-light body {
+            background-color: #a67c52;
+            color: #333333;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content-inner">
+                <h1>📈 数据处理</h1>
+                <p>LIN协议BSM自动寻址数据处理</p>
+                <a href="{{ url_for('index') }}" class="btn" style="margin-top: 10px;">返回首页</a>
+            </div>
+        </header>
+
+        <main class="main-content process-container">
+            <div class="card">
+                <h2>已处理文件</h2>
+                <div class="file-list">
+                    {% if files %}
+                        {% for file in files %}
+                            <div class="file-item">
+                                <div>
+                                    <strong>{{ file.filename }}</strong>
+                                    <p class="file-details">
+                                        <small>{{ file.rows }} 行 × {{ file.columns }} 列 | {{ file.size }} bytes | {{ file.upload_time.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                                    </p>
+                                </div>
+                                <div>
+                                    <span class="status-badge status-success">已处理</span>
+                                    <button onclick="startParsing({{ file.id }})" class="btn" style="margin-left: 10px; background-color: #3b82f6;">开始解析</button>
+                                    <button onclick="viewProcessResult({{ file.id }})" class="btn" style="margin-left: 10px;">查看结果</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>暂无已处理文件</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>处理结果</h2>
+                <div id="process-result" style="min-height: 300px;">
+                    <p>选择一个已处理的文件查看详细结果</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>设备数据可视化</h2>
+                <div class="visualization-container">
+                    <div class="data-selector">
+                        <div>
+                            <label for="device-select">选择设备:</label>
+                            <select id="device-select">
+                                {% for i in range(1, 16) %}
+                                    <option value="{{ i }}">设备 {{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="data-type-select">选择数据类型:</label>
+                            <select id="data-type-select">
+                                <option value="green_1">Green 1</option>
+                                <option value="green_2">Green 2</option>
+                                <option value="green_3">Green 3</option>
+                                <option value="yellow_1">Yellow 1</option>
+                                <option value="yellow_2">Yellow 2</option>
+                                <option value="yellow_3">Yellow 3</option>
+                                <option value="red_1">Red 1</option>
+                                <option value="red_2">Red 2</option>
+                                <option value="red_3">Red 3</option>
+                            </select>
+                        </div>
+                        <div class="selector-buttons">
+                            <button onclick="loadDeviceData()" class="btn btn-primary">加载数据</button>
+                            <button onclick="downloadCSV()" class="btn btn-success">下载CSV</button>
+                            <button onclick="downloadExcel()" class="btn btn-warning">下载Excel</button>
+                            <button onclick="deleteDeviceData()" class="btn btn-danger">一键删除设备数据</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="device-chart"></canvas>
+                        <div id="chart-loading" class="chart-loading">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                                <p>请选择设备并加载数据</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/process.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="author-info">
+                <img src="{{ url_for('static', filename='author_avatar.jpg') }}" alt="作者头像" class="author-avatar">
+                <span class="author-name">项目贡献者</span>
+                <div class="author-tooltip">
+                    <div class="author-tooltip-name">Rosmontis_Cloud ☁</div>
+                    <div class="author-tooltip-subtitle">Project Coded With AI Assistant</div>
+                </div>
+            </div>
+            <p>© 2026 IndieMicro. All rights reserved.</p>
+            <p>LIN协议数据处理系统 - 专业、高效、可靠</p>
+        </div>
+    </footer>
+</body>
+</html>

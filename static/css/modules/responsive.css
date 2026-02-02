@@ -1,0 +1,69 @@
+/* 响应式设计 */
+@media (max-width: 992px) {
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .file-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .file-item > div:last-child {
+        align-self: flex-end;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .help-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .help-sidebar {
+        position: relative;
+        top: 0;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .theme-settings {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .card {
+        padding: 20px;
+    }
+    
+    .settings-container,
+    .help-content {
+        padding: 20px;
+    }
+    
+    .system-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-info {
+        grid-template-columns: 1fr;
+    }
+}

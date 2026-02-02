@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV文件上传与预览</title>
+    <script>
+        // 页面加载前初始化主题，避免闪烁
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.add(`theme-${savedTheme}`);
+        })();
+    </script>
+    <style>
+        /* 内联主题样式，确保CSS加载前无闪烁 */
+        .theme-dark {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-dark body {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-light {
+            background-color: #a67c52;
+            color: #333333;
+        }
+        .theme-light body {
+            background-color: #a67c52;
+            color: #333333;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* CSS变量定义 */
+        :root {
+            --text-primary: #333333;
+            --text-secondary: #6b7280;
+            --border-radius: 8px;
+            --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        /* 上传页面特定样式 */
+        .upload-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 115, 85, 0.1);
+            transition: var(--transition);
+            margin-bottom: 2rem;
+        }
+
+        .upload-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 115, 85, 0.2);
+        }
+
+        .drop-zone {
+            border: 3px dashed rgba(139, 115, 85, 0.3);
+            border-radius: var(--border-radius);
+            padding: 5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone:hover {
+            border-color: rgba(139, 115, 85, 0.6);
+            background-color: rgba(139, 115, 85, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .drop-zone.dragover {
+            border-color: rgba(139, 115, 85, 0.8);
+            background-color: rgba(139, 115, 85, 0.1);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .drop-zone-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .drop-zone-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: #8b7355;
+        }
+
+        .drop-zone h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .drop-zone p {
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        /* 预览表格 */
+        .preview-container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 115, 85, 0.1);
+            overflow-x: auto;
+        }
+
+        .preview-container h3 {
+            margin-bottom: 1.5rem;
+            color: #8b7355;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .preview-table th,
+        .preview-table td {
+            padding: 1rem 1.25rem;
+            border: 1px solid rgba(139, 115, 85, 0.1);
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .preview-table th {
+            background-color: rgba(139, 115, 85, 0.05);
+            font-weight: 600;
+            color: #8b7355;
+        }
+
+        .preview-table tr:nth-child(even) {
+            background-color: rgba(139, 115, 85, 0.02);
+        }
+
+        .preview-table tr:hover {
+            background-color: rgba(139, 115, 85, 0.05);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background-color: #8b7355;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(139, 115, 85, 0.3);
+            font-weight: 500;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #a68a64;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.4);
+        }
+
+        .btn:disabled {
+            background-color: #d1d5db;
+            color: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 进度条样式 */
+        .progress {
+            height: 8px;
+            background: rgba(139, 115, 85, 0.1);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #a68a64, #8b7355);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 文件信息卡片 */
+        .file-info-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(139, 115, 85, 0.1);
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .file-info-card h5 {
+            color: #8b7355;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .file-info-card p {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* 暗色主题样式 */
+        .theme-dark .upload-section {
+            background: rgba(42, 67, 101, 0.85);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .theme-dark .upload-section:hover {
+            box-shadow: 0 8px 30px rgba(96, 165, 250, 0.2);
+        }
+
+        .theme-dark .drop-zone {
+            border-color: rgba(96, 165, 250, 0.3);
+            background: rgba(42, 67, 101, 0.9);
+        }
+
+        .theme-dark .drop-zone:hover {
+            border-color: rgba(96, 165, 250, 0.6);
+            background-color: rgba(96, 165, 250, 0.05);
+        }
+
+        .theme-dark .drop-zone.dragover {
+            border-color: rgba(96, 165, 250, 0.8);
+            background-color: rgba(96, 165, 250, 0.1);
+        }
+
+        .theme-dark .drop-zone-icon {
+            color: #60a5fa;
+        }
+
+        .theme-dark .preview-container {
+            background: rgba(42, 67, 101, 0.85);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .theme-dark .preview-container h3 {
+            color: #60a5fa;
+        }
+
+        .theme-dark .preview-table {
+            background: rgba(42, 67, 101, 0.95);
+        }
+
+        .theme-dark .preview-table th,
+        .theme-dark .preview-table td {
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .theme-dark .preview-table th {
+            background-color: rgba(96, 165, 250, 0.1);
+            color: #60a5fa;
+        }
+
+        .theme-dark .preview-table tr:nth-child(even) {
+            background-color: rgba(96, 165, 250, 0.05);
+        }
+
+        .theme-dark .preview-table tr:hover {
+            background-color: rgba(96, 165, 250, 0.1);
+        }
+
+        .theme-dark .progress {
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .theme-dark .progress-bar {
+            background: linear-gradient(90deg, #60a5fa, #3b82f6);
+        }
+
+        .theme-dark .file-info-card {
+            background: rgba(42, 67, 101, 0.9);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .theme-dark .file-info-card h5 {
+            color: #60a5fa;
+        }
+
+        .theme-dark .upload-success-box {
+            background: rgba(16, 185, 129, 0.1) !important;
+            border-color: rgba(16, 185, 129, 0.2) !important;
+        }
+
+        .theme-dark .upload-success-box h5 {
+            color: #34d399 !important;
+        }
+
+        .theme-dark .upload-success-box #uploaded-file-size {
+            color: #94a3b8 !important;
+        }
+
+        .theme-dark #progress-text,
+        .theme-dark #insert-progress-text {
+            background: rgba(42, 67, 101, 0.7) !important;
+            border-color: rgba(96, 165, 250, 0.2) !important;
+            color: #94a3b8 !important;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .upload-section,
+            .preview-container {
+                padding: 2rem;
+            }
+
+            .drop-zone {
+                padding: 3rem;
+            }
+
+            .drop-zone-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container upload-container">
+        <header class="header">
+            <div class="header-content-inner">
+                <h1>📁 CSV文件上传</h1>
+                <p>上传LIN协议BSM自动寻址数据文件进行处理</p>
+                <a href="{{ url_for('index') }}" class="btn" style="margin-top: 15px;">返回首页</a>
+            </div>
+        </header>
+
+        <div class="upload-section">
+            <div class="drop-zone" id="dropZone">
+                <input type="file" id="fileInput" accept=".csv">
+                <div class="drop-zone-content">
+                    <div class="drop-zone-icon">📁</div>
+                    <h3>拖拽CSV文件到这里或点击选择</h3>
+                    <p>支持最大16MB的CSV文件，包含15个设备的通信数据</p>
+                </div>
+            </div>
+            <div class="mt-3 text-center">
+                <button class="btn" id="uploadBtn" disabled>开始上传</button>
+                <div class="progress mt-3" style="height: 10px; background: rgba(139, 115, 85, 0.1); border-radius: 4px; overflow: hidden;">
+                    <div class="progress-bar" role="progressbar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #a68a64, #8b7355); transition: width 0.3s ease;"></div>
+                </div>
+                <div class="mt-2" id="progress-text" style="
+                    font-size: 0.9rem;
+                    color: var(--text-secondary);
+                    font-weight: 400;
+                    padding: 8px 16px;
+                    background: rgba(255, 255, 255, 0.7);
+                    border-radius: 20px;
+                    display: inline-block;
+                    margin-top: 10px;
+                    border: 1px solid rgba(139, 115, 85, 0.1);
+                    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+                ">请选择文件后上传</div>
+                <div class="mt-2" id="insert-progress-text" style="
+                    font-size: 0.9rem;
+                    color: var(--text-secondary);
+                    font-weight: 400;
+                    padding: 8px 16px;
+                    background: rgba(255, 255, 255, 0.7);
+                    border-radius: 20px;
+                    display: inline-block;
+                    margin-top: 10px;
+                    border: 1px solid rgba(139, 115, 85, 0.1);
+                    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+                    display: none;
+                ">数据插入进度: 0%</div>
+                
+                <!-- 日志显示区域 -->
+                <div id="logs-container" style="
+                    margin-top: 20px;
+                    background: rgba(255, 255, 255, 0.9);
+                    border: 1px solid rgba(139, 115, 85, 0.1);
+                    border-radius: var(--border-radius);
+                    padding: 15px;
+                    max-height: 300px;
+                    overflow-y: auto;
+                    display: none;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+                ">
+                    <div style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 10px;
+                    ">
+                        <h4 style="
+                            margin: 0;
+                            color: #8b7355;
+                            font-size: 1.1rem;
+                            font-weight: 600;
+                        ">处理日志</h4>
+                        <button onclick="clearLogs()" style="
+                            background: none;
+                            border: 1px solid rgba(139, 115, 85, 0.3);
+                            border-radius: 4px;
+                            padding: 4px 10px;
+                            font-size: 0.8rem;
+                            color: #8b7355;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                        " onmouseover="this.style.background='#f3f4f6';" onmouseout="this.style.background='none';">
+                            清空日志
+                        </button>
+                    </div>
+                    <div id="logs-content" style="
+                        font-family: 'Courier New', monospace;
+                        font-size: 0.9rem;
+                        line-height: 1.4;
+                        color: var(--text-primary);
+                        white-space: pre-wrap;
+                    ">
+                        <!-- 日志内容将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 暗色主题下的日志容器样式 -->
+        <style>
+            .theme-dark #logs-container {
+                background: rgba(42, 67, 101, 0.9);
+                border-color: rgba(96, 165, 250, 0.2);
+            }
+            
+            .theme-dark #logs-container h4 {
+                color: #60a5fa;
+            }
+            
+            .theme-dark #logs-container button {
+                border-color: rgba(96, 165, 250, 0.3);
+                color: #60a5fa;
+            }
+            
+            .theme-dark #logs-container button:hover {
+                background: rgba(96, 165, 250, 0.1) !important;
+            }
+            
+            .theme-dark #logs-content {
+                color: #e0e0e0;
+            }
+        </style>
+
+        <div class="preview-container" id="previewArea" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>文件预览</h3>
+                <button class="btn" id="deleteBtn" style="background-color: #ef4444;">删除文件和数据</button>
+            </div>
+            <div id="fileInfoCard" class="file-info-card"></div>
+            <div class="upload-success-box" style="
+                background: rgba(139, 115, 85, 0.1);
+                border: 1px solid rgba(139, 115, 85, 0.2);
+                border-radius: 8px;
+                padding: 20px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            ">
+                <div>
+                    <h5 style="margin-bottom: 10px; color: #8b7355;">📁 文件上传成功</h5>
+                    <p id="uploaded-file-name" style="margin-bottom: 5px; font-weight: 500;">文件名: </p>
+                    <p id="uploaded-file-size" style="margin-bottom: 0; color: var(--text-secondary);">文件大小: </p>
+                </div>
+                <div style="
+                    background: #8b7355;
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 20px;
+                    font-weight: 500;
+                ">✓ 已完成</div>
+            </div>
+            <table class="preview-table" id="previewTable"></table>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+    <script>
+    // 初始化变量
+    let selectedFile = null;
+    let currentFileId = null;
+    let eventSource = null;
+    let isProcessingComplete = false; // 处理完成标志，防止进度条回退
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const previewArea = document.getElementById('previewArea');
+    const progressBar = document.querySelector('.progress-bar');
+    const progressContainer = document.querySelector('.progress');
+    const progressText = document.getElementById('progress-text');
+    const insertProgressText = document.getElementById('insert-progress-text');
+    const fileInfoCard = document.getElementById('fileInfoCard');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const logsContainer = document.getElementById('logs-container');
+    const logsContent = document.getElementById('logs-content');
+
+    // 事件监听
+    dropZone.addEventListener('dragover', handleDragOver);
+    dropZone.addEventListener('dragleave', handleDragLeave);
+    dropZone.addEventListener('drop', handleDrop);
+    fileInput.addEventListener('change', handleFileSelect);
+    uploadBtn.addEventListener('click', uploadFile);
+    deleteBtn.addEventListener('click', deleteCurrentFile);
+
+    // 日志相关函数
+    let logLines = [];
+    const MAX_LOG_LINES = 500; // 限制最大日志行数，提高性能
+
+    function clearLogs() {
+        logsContent.innerHTML = '';
+        logLines = [];
+    }
+
+    function addLog(message) {
+        const timestamp = new Date().toLocaleTimeString();
+        const logEntry = `[${timestamp}] ${message}\n`;
+        
+        // 限制日志行数，达到最大值时清空并记录新的
+        logLines.push(logEntry);
+        if (logLines.length > MAX_LOG_LINES) {
+            // 清空所有日志并记录新的
+            logLines = [logEntry];
+            // 添加清空提示
+            logsContent.innerHTML = '[日志已清空，显示最新内容]\n' + logEntry;
+        } else {
+            // 批量更新DOM，减少DOM操作次数
+            logsContent.innerHTML = logLines.join('');
+        }
+        
+        // 解析日志中的进度信息，实时更新进度条
+        updateProgressFromLog(message);
+        
+        // 使用requestAnimationFrame确保DOM更新后再滚动，避免时序问题
+        requestAnimationFrame(function() {
+            logsContent.scrollTop = logsContent.scrollHeight;
+        });
+    }
+
+    function updateProgressFromLog(message) {
+        // 如果处理已经完成，不再更新进度条
+        if (isProcessingComplete) {
+            return;
+        }
+        
+        // 尝试从日志中提取进度信息
+        const progressMatch = message.match(/进度: ([0-9.]+)%/);
+        if (progressMatch) {
+            const percentage = parseFloat(progressMatch[1]);
+            // 更新进度条
+            const totalProgress = 30 + (percentage * 0.7); // 30%上传 + 70%插入
+            progressBar.style.width = `${totalProgress}%`;
+            
+            // 更新进度文本
+            const batchMatch = message.match(/批次: ([0-9]+)\/([0-9]+)/);
+            if (batchMatch) {
+                const currentBatch = batchMatch[1];
+                const totalBatches = batchMatch[2];
+                progressText.textContent = `处理中: ${currentBatch}/${totalBatches} 批次`;
+            }
+            
+            // 更新插入进度文本
+            const rowsMatch = message.match(/累计插入: ([0-9]+)\/([0-9]+) 行/);
+            if (rowsMatch) {
+                const insertedRows = rowsMatch[1];
+                const totalRows = rowsMatch[2];
+                insertProgressText.textContent = `数据插入: ${insertedRows}/${totalRows} 条 (${percentage.toFixed(1)}%)`;
+                insertProgressText.style.display = 'inline-block';
+            }
+        }
+        
+        // 处理完成的情况
+        if (message.includes('批量插入成功') || message.includes('数据插入完成')) {
+            isProcessingComplete = true; // 设置处理完成标志
+            progressBar.style.width = '100%';
+            progressText.textContent = `处理完成: ${selectedFile ? selectedFile.name : '文件'}`;
+        }
+    }
+
+    function startLogStreaming() {
+        // 显示日志容器
+        logsContainer.style.display = 'block';
+        clearLogs();
+        addLog('开始接收处理日志...');
+
+        // 关闭现有的EventSource
+        if (eventSource) {
+            eventSource.close();
+        }
+
+        // 创建新的EventSource连接
+        eventSource = new EventSource('/stream-logs');
+
+        // 添加日志计数器，避免短时间内处理过多日志
+        let logCount = 0;
+        const MAX_LOGS_PER_SECOND = 100; // 限制每秒最大日志数
+
+        eventSource.onmessage = function(event) {
+            try {
+                // 跳过ping消息
+                if (event.data === 'ping') {
+                    return;
+                }
+                
+                // 限制日志处理速度
+                if (logCount < MAX_LOGS_PER_SECOND) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.message) {
+                            addLog(data.message);
+                        }
+                    } catch (error) {
+                        // 如果不是JSON格式，直接添加
+                        addLog(event.data);
+                    }
+                    logCount++;
+                }
+            } catch (error) {
+                console.error('处理日志消息失败:', error);
+            }
+        };
+
+        // 重置日志计数器
+        setInterval(function() {
+            logCount = 0;
+        }, 1000);
+
+        eventSource.onerror = function(error) {
+            console.error('日志流错误:', error);
+            if (eventSource.readyState === EventSource.CLOSED) {
+                addLog('日志流已关闭');
+            }
+        };
+    }
+
+    function stopLogStreaming() {
+        if (eventSource) {
+            eventSource.close();
+            eventSource = null;
+        }
+    }
+
+    // 拖拽事件处理
+    function handleDragOver(e) {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    }
+
+    function handleDragLeave() {
+        dropZone.classList.remove('dragover');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) handleFileSelect({ target: { files } });
+    }
+
+    // 文件选择处理
+    function handleFileSelect(e) {
+        const file = e.target.files[0] || e.dataTransfer.files[0];
+        if (!file) return;
+
+        if (!file.name.endsWith('.csv')) {
+            alert('请选择CSV格式文件！');
+            return;
+        }
+
+        selectedFile = file;
+        renderFileInfo();
+        uploadBtn.disabled = false;
+        progressText.textContent = `已选择文件: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        progressBar.style.width = '0%';
+    }
+
+    // 渲染文件信息
+    function renderFileInfo() {
+        const fileInfo = `
+            <h5>${selectedFile.name}</h5>
+            <p><strong>文件大小:</strong> ${(selectedFile.size / 1024).toFixed(1)} KB</p>
+            <p><strong>最后修改:</strong> ${new Date(selectedFile.lastModified).toLocaleString()}</p>
+        `;
+        fileInfoCard.innerHTML = fileInfo;
+    }
+
+    // 上传文件
+    function uploadFile() {
+        if (!selectedFile) return;
+
+        // 重置处理完成标志
+        isProcessingComplete = false;
+        
+        uploadBtn.disabled = true;
+        progressContainer.style.display = 'block';
+        progressBar.style.width = '0%';
+        progressText.textContent = '正在上传文件...';
+        
+        // 开始日志流
+        startLogStreaming();
+
+        const formData = new FormData();
+        formData.append('csv_file', selectedFile);
+
+        const xhr = new XMLHttpRequest();
+
+        // 上传进度跟踪（文件上传部分）
+        xhr.upload.addEventListener('progress', function(e) {
+            if (e.lengthComputable) {
+                const percentComplete = (e.loaded / e.total) * 30; // 文件上传占30%
+                progressBar.style.width = `${percentComplete}%`;
+                progressText.textContent = `上传文件中: ${(percentComplete/30*100).toFixed(1)}% (${(e.loaded / 1024 / 1024).toFixed(2)} MB / ${(e.total / 1024 / 1024).toFixed(2)} MB)`;
+            }
+        });
+
+        // 上传完成
+        xhr.addEventListener('load', function() {
+            // 文件上传完成，开始显示数据处理进度
+            progressBar.style.width = '30%';
+            progressText.textContent = '文件上传完成，正在处理数据...';
+            insertProgressText.style.display = 'inline-block';
+            insertProgressText.textContent = '正在解析CSV数据...';
+
+            try {
+                const result = JSON.parse(xhr.responseText);
+                if (xhr.status === 200 && result.status === 'success') {
+                    // 存储当前文件的ID
+                    currentFileId = result.file_id;
+                    
+                    // 使用后端返回的真实插入进度
+                    if (result.insert_progress && result.insert_progress.length > 0) {
+                        // 显示详细的插入进度
+                        let progressIndex = 0;
+                        const progressInterval = setInterval(() => {
+                            if (progressIndex < result.insert_progress.length) {
+                                const currentProgress = result.insert_progress[progressIndex];
+                                const totalProgress = 30 + (currentProgress.percentage * 0.7); // 30%上传 + 70%插入
+                                
+                                progressBar.style.width = `${totalProgress}%`;
+                                progressText.textContent = `处理中: ${currentProgress.batch}/${currentProgress.total_batches} 批次`;
+                                insertProgressText.textContent = `数据插入: ${currentProgress.inserted_rows}/${currentProgress.total_rows} 条 (${currentProgress.percentage.toFixed(1)}%)`;
+                                
+                                progressIndex++;
+                            } else {
+                                clearInterval(progressInterval);
+                                // 处理完成
+                                const lastProgress = result.insert_progress[result.insert_progress.length - 1];
+                                const totalProgress = 30 + (lastProgress.percentage * 0.7);
+                                
+                                progressBar.style.width = `${totalProgress}%`;
+                                progressText.textContent = `处理完成: ${selectedFile.name}`;
+                                insertProgressText.textContent = `数据插入完成: ${result.inserted_rows}/${result.total_rows} 条数据`;
+                                
+                                setTimeout(() => {
+                                    showPreview(result.preview_data);
+                                    // 隐藏插入进度文本
+                                    insertProgressText.style.display = 'none';
+                                }, 800);
+                            }
+                        }, 200); // 每200毫秒更新一次进度
+                    } else {
+                        // 如果没有进度数据，使用默认值
+                        progressBar.style.width = '100%';
+                        progressText.textContent = `处理完成: ${selectedFile.name}`;
+                        insertProgressText.textContent = '数据插入完成！';
+                        
+                        setTimeout(() => {
+                            showPreview(result.preview_data);
+                            // 隐藏插入进度文本
+                            insertProgressText.style.display = 'none';
+                        }, 800);
+                    }
+                } else {
+                    throw new Error(result.message || '处理失败');
+                }
+            } catch (error) {
+                alert(`处理失败: ${error.message}`);
+                progressText.textContent = '处理失败，请重试';
+                insertProgressText.style.display = 'none';
+            } finally {
+                uploadBtn.disabled = false;
+                // 停止日志流
+                setTimeout(stopLogStreaming, 1000); // 延迟一秒停止，确保所有日志都已接收
+            }
+        });
+
+        // 上传错误
+        xhr.addEventListener('error', function() {
+            alert('上传失败，请检查网络连接');
+            progressText.textContent = '上传失败，请重试';
+            insertProgressText.style.display = 'none';
+            uploadBtn.disabled = false;
+            // 停止日志流
+            stopLogStreaming();
+        });
+
+        // 上传中止
+        xhr.addEventListener('abort', function() {
+            progressText.textContent = '上传已中止';
+            insertProgressText.style.display = 'none';
+            uploadBtn.disabled = false;
+            // 停止日志流
+            stopLogStreaming();
+        });
+
+        // 发送请求
+        xhr.open('POST', '/upload-csv');
+        xhr.send(formData);
+    }
+
+    // 显示预览数据
+    function showPreview(previewData) {
+        // 更新上传成功BOX中的文件信息
+        if (selectedFile) {
+            document.getElementById('uploaded-file-name').textContent = `文件名: ${selectedFile.name}`;
+            document.getElementById('uploaded-file-size').textContent = `文件大小: ${(selectedFile.size / 1024 / 1024).toFixed(2)} MB`;
+        }
+
+        const tableHtml = `
+            <thead>
+                <tr>${previewData.columns.map(col => `<th>${col}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+                ${previewData.rows.map(row => `
+                    <tr>${previewData.columns.map(col => `<td>${row[col] !== null ? row[col] : ''}</td>`).join('')}</tr>
+                `).join('')}
+            </tbody>
+        `;
+
+        document.getElementById('previewTable').innerHTML = tableHtml;
+        previewArea.style.display = 'block';
+    }
+
+    // 删除当前文件和数据
+    async function deleteCurrentFile() {
+        if (!currentFileId) {
+            alert('没有可删除的文件');
+            return;
+        }
+
+        if (!confirm('确定要删除这个文件和所有相关数据吗？此操作不可恢复。')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/delete-file/${currentFileId}`, {
+                method: 'POST'
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                alert('文件和数据删除成功');
+                // 重置状态
+                selectedFile = null;
+                currentFileId = null;
+                previewArea.style.display = 'none';
+                fileInfoCard.innerHTML = '';
+                document.getElementById('previewTable').innerHTML = '';
+                uploadBtn.disabled = true;
+            } else {
+                throw new Error(result.message || '删除失败');
+            }
+        } catch (error) {
+            alert(`删除失败: ${error.message}`);
+        }
+    }
+    </script>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="author-info">
+            <img src="{{ url_for('static', filename='author_avatar.jpg') }}" alt="作者头像" class="author-avatar">
+            <span class="author-name">项目贡献者</span>
+            <div class="author-tooltip">
+                <div class="author-tooltip-name">Rosmontis_Cloud ☁</div>
+                <div class="author-tooltip-subtitle">Project Coded With AI Assistant</div>
+            </div>
+        </div>
+        <p>© 2026 IndieMicro. All rights reserved.</p>
+        <p>LIN协议数据处理系统 - 专业、高效、可靠</p>
+    </div>
+</footer>
+</body>
+</html>

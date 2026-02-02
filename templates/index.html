@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV数据处理平台</title>
+    <script>
+        // 页面加载前初始化主题，避免闪烁
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.add(`theme-${savedTheme}`);
+        })();
+    </script>
+    <style>
+        /* 内联主题样式，确保CSS加载前无闪烁 */
+        .theme-dark {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-dark body {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-light {
+            background-color: #a67c52;
+            color: #333333;
+        }
+        .theme-light body {
+            background-color: #a67c52;
+            color: #333333;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content-inner">
+                <h1>📊 LIN协议数据处理平台</h1>
+                <p>基于Python Flask + MySQL的BSM自动寻址数据处理系统</p>
+                <p class="subtitle">支持15个设备通信数据的批量处理与分析</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="card">
+                <h2>系统功能</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📁</div>
+                        <h3>文件上传</h3>
+                        <p>上传CSV文件到服务器进行处理，支持批量上传</p>
+                        <a href="{{ url_for('upload_page') }}" class="btn">开始上传</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🔗</div>
+                        <h3>数据库连接</h3>
+                        <p>测试远程MySQL数据库连接状态，确保数据存储正常</p>
+                        <button onclick="testDatabase()" class="btn">测试连接</button>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h3>数据处理</h3>
+                        <p>按照PDF规则处理CSV数据，生成分析报告</p>
+                        <a href="{{ url_for('process_page') }}" class="btn">开始处理</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📋</div>
+                        <h3>处理历史</h3>
+                        <p>查看历史处理记录和结果</p>
+                        <a href="{{ url_for('history_page') }}" class="btn">查看历史</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">⚙️</div>
+                        <h3>系统设置</h3>
+                        <p>配置处理参数和系统选项</p>
+                        <a href="{{ url_for('settings_page') }}" class="btn">系统设置</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">ℹ️</div>
+                        <h3>帮助文档</h3>
+                        <p>查看系统使用指南和API文档</p>
+                        <a href="{{ url_for('help_page') }}" class="btn">帮助文档</a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🗑️</div>
+                        <h3>数据管理</h3>
+                        <p>管理和删除LIN数据及文件记录</p>
+                        <button onclick="deleteAllData()" class="btn btn-danger">删除所有数据</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>系统状态</h2>
+                <div id="status-area">
+                    <p>点击"测试连接"检查数据库状态</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>最近上传文件</h2>
+                <div class="file-list" id="recent-files">
+                    {% if files %}
+                        {% for file in files %}
+                            <div class="file-item">
+                                <div>
+                                    <strong>{{ file.filename }}</strong>
+                                    <p class="file-details">
+                                        <small>{{ file.rows }} 行 × {{ file.columns }} 列 | {{ file.size }} bytes | {{ file.upload_time.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                                    </p>
+                                    {% if file.table_name %}
+                                    <p class="file-details">
+                                        <small>表名: {{ file.table_name }}</small>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <span class="status-badge {{ 'status-success' if file.status == 'processed' else 'status-error' }}">
+                                        {{ '已处理' if file.status == 'processed' else '无效' }}
+                                    </span>
+                                    <button onclick="deleteFile({{ file.id }})" class="btn btn-sm btn-danger" style="margin-left: 10px;">
+                                        删除
+                                    </button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>暂无上传文件记录</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>处理日志</h2>
+                <div id="logs-area">
+                    <div class="log-list" id="system-logs">
+                        <p>加载系统日志中...</p>
+                    </div>
+                    <div class="log-controls" style="margin-top: 15px;">
+                        <button onclick="refreshLogs()" class="btn btn-sm">刷新日志</button>
+                        <button onclick="clearLogs()" class="btn btn-sm btn-danger">清空日志</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="author-info">
+            <img src="{{ url_for('static', filename='author_avatar.jpg') }}" alt="作者头像" class="author-avatar">
+            <span class="author-name">项目贡献者</span>
+            <div class="author-tooltip">
+                <div class="author-tooltip-name">Rosmontis_Cloud ☁</div>
+                <div class="author-tooltip-subtitle">Project Coded With AI Assistant</div>
+            </div>
+        </div>
+        <p>© 2026 IndieMicro. All rights reserved.</p>
+        <p>LIN协议数据处理系统 - 专业、高效、可靠</p>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>处理历史 - LIN协议数据处理平台</title>
+    <script>
+        // 页面加载前初始化主题，避免闪烁
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.add(`theme-${savedTheme}`);
+        })();
+    </script>
+    <style>
+        /* 内联主题样式，确保CSS加载前无闪烁 */
+        .theme-dark {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-dark body {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-light {
+            background-color: #a67c52;
+            color: #333333;
+        }
+        .theme-light body {
+            background-color: #a67c52;
+            color: #333333;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content-inner">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h1>📊 处理历史</h1>
+                    <p>查看所有历史处理记录和结果</p>
+                </div>
+                <div style="text-align: center;">
+                    <a href="/" class="btn" style="padding: 8px 16px; text-decoration: none;">
+                        返回主界面
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="card">
+                <h2>处理历史记录</h2>
+                <div class="file-list">
+                    {% for file in files %}
+                        <div class="file-item">
+                            <div>
+                                <strong>{{ file.filename }}</strong>
+                                <p class="file-details">
+                                    <small>{{ file.rows }} 行 × {{ file.columns }} 列 | {{ file.size }} bytes | {{ file.upload_time.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                                </p>
+                                {% if file.table_name %}
+                                <p class="file-details">
+                                    <small>表名: {{ file.table_name }}</small>
+                                </p>
+                                {% endif %}
+                                <p class="file-details">
+                                    <small>状态: {{ '已处理' if file.status == 'processed' else '无效' }}</small>
+                                </p>
+                            </div>
+                            <div>
+                                <span class="status-badge {{ 'status-success' if file.status == 'processed' else 'status-error' }}">
+                                    {{ '已处理' if file.status == 'processed' else '无效' }}
+                                </span>
+                                <button onclick="deleteFile({{ file.id }})" class="btn btn-sm btn-danger" style="margin-left: 10px;">
+                                    删除
+                                </button>
+                                {% if file.status == 'processed' %}
+                                <button onclick="viewFileDetails({{ file.id }})" class="btn btn-sm" style="margin-left: 10px;">
+                                    查看详情
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>统计信息</h2>
+                <div class="system-info">
+                    <div class="info-item">
+                        <span class="info-label">总处理文件数</span>
+                        <span class="info-value">{{ files|length }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">已处理文件</span>
+                        <span class="info-value">{{ files|selectattr('status', 'equalto', 'processed')|list|length }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">无效文件</span>
+                        <span class="info-value">{{ files|selectattr('status', 'equalto', 'invalid')|list|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+    <script>
+        // 查看文件详情
+        function viewFileDetails(fileId) {
+            // 这里可以添加查看文件详情的逻辑
+            alert('查看文件详情功能开发中');
+        }
+
+        // 删除文件
+        function deleteFile(fileId) {
+            if (confirm('确定要删除这个文件及其数据吗？')) {
+                fetch(`/delete-file/${fileId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('文件删除成功');
+                        // 刷新页面
+                        window.location.reload();
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('删除文件失败:', error);
+                    alert('删除失败，请稍后重试');
+                });
+            }
+        }
+    </script>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="author-info">
+            <img src="{{ url_for('static', filename='author_avatar.jpg') }}" alt="作者头像" class="author-avatar">
+            <span class="author-name">项目贡献者</span>
+            <div class="author-tooltip">
+                <div class="author-tooltip-name">Rosmontis_Cloud ☁</div>
+                <div class="author-tooltip-subtitle">Project Coded With AI Assistant</div>
+            </div>
+        </div>
+        <p>© 2026 IndieMicro. All rights reserved.</p>
+        <p>LIN协议数据处理系统 - 专业、高效、可靠</p>
+    </div>
+</footer>
+</body>
+</html>

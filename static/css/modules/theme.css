@@ -1,0 +1,412 @@
+/* 主题样式 */
+.theme-dark {
+    background-color: #1e3a5f;
+    color: #e0e0e0;
+}
+
+/* 暗色主题下的头部样式 */
+.theme-dark .header {
+    background-color: #162c4a;
+    color: white;
+    border-bottom-color: #3a5a80;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    background-image: linear-gradient(135deg, #162c4a 0%, #1a365d 100%);
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+/* 暗色主题下的header内部元素样式 */
+.theme-dark .header h1,
+.theme-dark .header p,
+.theme-dark .header .subtitle {
+    color: white;
+    opacity: 1;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* 暗色主题下的卡片左边框颜色 */
+.theme-dark .card {
+    border-left-color: #94a3b8;
+}
+
+/* 暗色主题下的卡片标题颜色 */
+.theme-dark .card h2 {
+    color: #94a3b8;
+    border-bottom-color: #94a3b8;
+}
+
+/* 暗色主题下的功能卡片标题颜色 */
+.theme-dark .feature-card h3 {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的按钮样式 */
+.theme-dark .btn {
+    background-color: #3a5a80;
+    color: #e0e0e0;
+}
+
+.theme-dark .btn:hover {
+    background-color: #64748b;
+    color: white;
+}
+
+/* 暗色主题下的设置容器标题颜色 */
+.theme-dark .settings-container h2 {
+    color: #94a3b8;
+    border-bottom-color: #94a3b8;
+}
+
+/* 暗色主题下的背景和边框颜色 */
+.theme-dark .settings-container,
+.theme-dark .help-sidebar,
+.theme-dark .help-content,
+.theme-dark .settings-section,
+.theme-dark .info-item,
+.theme-dark .card,
+.theme-dark .api-endpoint,
+.theme-dark .faq-item,
+.theme-dark .contact-item {
+    background-color: #2a4365;
+    color: #e0e0e0;
+    border-color: #3a5a80;
+}
+
+/* 暗色主题下的模态框样式 */
+.theme-dark .modal-content {
+    background-color: #2a4365;
+    color: #e0e0e0;
+}
+
+.theme-dark .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.theme-dark .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.theme-dark pre {
+    background-color: #3a5a80;
+    border-left-color: #3b82f6;
+}
+
+.theme-dark code {
+    color: #f87171;
+}
+
+.theme-dark .header {
+    background-color: #1a365d;
+}
+
+.theme-dark .footer {
+    background-color: #1a365d;
+}
+
+/* 暗色主题下的数据处理页面样式 */
+.theme-dark .process-files h3,
+.theme-dark .result-section h3,
+.theme-dark .chart-header h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .file-item {
+    background-color: #2a4365;
+    border-color: #3a5a80;
+}
+
+.theme-dark .file-name {
+    color: #94a3b8;
+}
+
+.theme-dark .file-meta {
+    color: #94a3b8;
+}
+
+.theme-dark .process-result,
+.theme-dark .chart-container {
+    background-color: #2a4365;
+    border-color: #3a5a80;
+}
+
+.theme-dark .result-section {
+    background-color: #3a5a80;
+    border-color: #94a3b8;
+}
+
+.theme-dark .result-section pre {
+    background-color: #1e3a5f;
+}
+
+.theme-dark .chart-controls select {
+    background-color: #3a5a80;
+    color: #e0e0e0;
+    border-color: #94a3b8;
+}
+
+.theme-dark #chart-loading {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的功能卡片样式 */
+.theme-dark .feature-card {
+    background-color: #2a4365;
+    color: #e0e0e0;
+    border-color: #3a5a80;
+}
+
+.theme-dark .feature-card h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .feature-card p {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的状态徽章样式 */
+.theme-dark .status-success {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.theme-dark .status-error {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+/* 暗色主题下的表单元素样式 */
+.theme-dark .form-group label {
+    color: #e0e0e0;
+}
+
+.theme-dark .form-group input {
+    background-color: #3a5a80;
+    color: #e0e0e0;
+    border-color: #94a3b8;
+}
+
+.theme-dark .form-group input:focus {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2);
+}
+
+/* 暗色主题下的帮助导航样式 */
+.theme-dark .help-nav a {
+    color: #e0e0e0;
+}
+
+.theme-dark .help-nav a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+}
+
+.theme-dark .help-nav a.active {
+    background-color: #3b82f6;
+    color: white;
+}
+
+/* 暗色主题下的模态框样式 */
+.theme-dark .modal-content {
+    background-color: #2a4365;
+    color: #e0e0e0;
+}
+
+.theme-dark .modal-header {
+    border-bottom-color: #3a5a80;
+}
+
+.theme-dark .modal-header h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .close-btn {
+    color: #94a3b8;
+}
+
+.theme-dark .close-btn:hover {
+    color: #e0e0e0;
+}
+
+/* 暗色主题下的上传成功框样式 */
+.theme-dark .upload-success-box {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.theme-dark .upload-success-box h5 {
+    color: #34d399;
+}
+
+.theme-dark .upload-success-box #uploaded-file-size {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的文件信息卡片样式 */
+.theme-dark .file-info-card {
+    background: rgba(42, 67, 101, 0.9);
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+.theme-dark .file-info-card h5 {
+    color: #94a3b8;
+}
+
+.theme-dark .file-info-card p {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的预览表格样式 */
+.theme-dark .preview-table {
+    background: rgba(42, 67, 101, 0.95);
+}
+
+.theme-dark .preview-table th {
+    background-color: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+.theme-dark .preview-table td {
+    border-color: rgba(148, 163, 184, 0.2);
+    color: #e0e0e0;
+}
+
+.theme-dark .preview-table tr:nth-child(even) {
+    background-color: rgba(148, 163, 184, 0.05);
+}
+
+.theme-dark .preview-table tr:hover {
+    background-color: rgba(148, 163, 184, 0.1);
+}
+
+/* 暗色主题下的数据处理页面样式 */
+.theme-dark .process-header h2 {
+    color: #94a3b8;
+}
+
+.theme-dark .process-header p {
+    color: #94a3b8;
+}
+
+.theme-dark .process-files h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .result-section h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .chart-header h3 {
+    color: #94a3b8;
+}
+
+.theme-dark .file-item {
+    background-color: #2a4365;
+    border-color: #3a5a80;
+}
+
+.theme-dark .file-name {
+    color: #94a3b8;
+}
+
+.theme-dark .file-meta {
+    color: #94a3b8;
+}
+
+.theme-dark .process-result {
+    background-color: #2a4365;
+    color: #e0e0e0;
+}
+
+.theme-dark .process-status {
+    color: #94a3b8;
+}
+
+.theme-dark .cycle-count {
+    color: #94a3b8;
+}
+
+.theme-dark .result-section {
+    background-color: #3a5a80;
+    border-color: #94a3b8;
+}
+
+.theme-dark .data-selector label {
+    color: #e0e0e0;
+}
+
+.theme-dark .data-selector select {
+    background-color: #3a5a80;
+    color: #e0e0e0;
+    border-color: #94a3b8;
+}
+
+/* 暗色主题下的头像边框 */
+.theme-dark .author-avatar {
+    border-color: #3a5a80;
+}
+
+/* 暗色主题下的悬停提示 */
+.theme-dark .author-tooltip {
+    background-color: rgba(42, 67, 101, 0.9);
+}
+
+.theme-dark .author-tooltip-name {
+    color: #94a3b8;
+}
+
+.theme-dark .author-tooltip-subtitle {
+    color: #94a3b8;
+}
+
+.theme-dark .author-name {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的h4样式 */
+.theme-dark .card h4,
+.theme-dark .api-endpoint h4,
+.theme-dark .faq-item h4,
+.theme-dark .contact-item h4 {
+    color: #94a3b8;
+}
+
+.theme-dark .api-endpoint h4 {
+    background-color: rgba(96, 165, 250, 0.1);
+}
+
+/* 暗色主题下的h3样式 */
+.theme-dark .section-header h3,
+.theme-dark .help-sidebar h3,
+.theme-dark .help-section h2,
+.theme-dark .help-section h3,
+.theme-dark .feature-card h3 {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的帮助文档h2边框颜色 */
+.theme-dark .help-section h2 {
+    border-bottom-color: #94a3b8;
+}
+
+/* 暗色主题下的info-value样式 */
+.theme-dark .info-value {
+    color: #94a3b8;
+}
+
+/* 暗色主题下的可视化容器样式 */
+.theme-dark .visualization-container {
+    background: rgba(42, 67, 101, 0.8);
+}
+
+/* 暗色主题下的file-list空状态样式 */
+.theme-dark .file-list:empty::after {
+    background-color: #2a4365;
+    border-left-color: #3a5a80;
+    color: #94a3b8;
+}
+
+/* 暗色主题下的联系信息文本颜色 */
+.theme-dark .contact-item p {
+    color: #94a3b8;
+}

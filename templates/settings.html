@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置 - LIN CSV Handler</title>
+    <script>
+        // 页面加载前初始化主题，避免闪烁
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.classList.add(`theme-${savedTheme}`);
+        })();
+    </script>
+    <style>
+        /* 内联主题样式，确保CSS加载前无闪烁 */
+        .theme-dark {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-dark body {
+            background-color: #1e3a5f;
+            color: #e0e0e0;
+        }
+        .theme-light {
+            background-color: #a67c52;
+            color: #333333;
+        }
+        .theme-light body {
+            background-color: #a67c52;
+            color: #333333;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>LIN CSV Handler</h1>
+                <nav class="nav">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/upload" class="nav-link">文件上传</a>
+                    <a href="/process-page" class="nav-link">数据处理</a>
+                    <a href="/settings" class="nav-link active">系统设置</a>
+                    <a href="/help" class="nav-link">帮助文档</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="settings-container">
+                <h2>系统设置</h2>
+                
+                <!-- 数据库连接设置 -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <h3>数据库连接设置</h3>
+                        <p>配置MySQL数据库连接参数</p>
+                    </div>
+                    
+                    <form id="db-settings-form" class="settings-form">
+                        <div class="form-group">
+                            <label for="db-host">主机地址</label>
+                            <input type="text" id="db-host" name="db_host" placeholder="例如: localhost">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="db-port">端口</label>
+                            <input type="number" id="db-port" name="db_port" placeholder="例如: 3306">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="db-user">用户名</label>
+                            <input type="text" id="db-user" name="db_user" placeholder="例如: root">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="db-password">密码</label>
+                            <input type="password" id="db-password" name="db_password" placeholder="请输入密码">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="db-name">数据库名</label>
+                            <input type="text" id="db-name" name="db_name" placeholder="例如: csv_processor_db">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="test-connection-btn" class="btn btn-primary">测试连接</button>
+                            <button type="submit" class="btn btn-success">保存设置</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 主题设置 -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <h3>主题设置</h3>
+                        <p>切换系统主题</p>
+                    </div>
+                    
+                    <div class="theme-settings">
+                        <div class="theme-option">
+                            <input type="radio" id="theme-light" name="theme" value="light" checked>
+                            <label for="theme-light">
+                                <span class="theme-icon">☀️</span>
+                                <span class="theme-name">明亮主题</span>
+                            </label>
+                        </div>
+                        
+                        <div class="theme-option">
+                            <input type="radio" id="theme-dark" name="theme" value="dark">
+                            <label for="theme-dark">
+                                <span class="theme-icon">🌙</span>
+                                <span class="theme-name">暗黑主题</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 系统信息 -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <h3>系统信息</h3>
+                        <p>查看系统版本和状态</p>
+                    </div>
+                    
+                    <div class="system-info">
+                        <div class="info-item">
+                            <span class="info-label">系统版本</span>
+                            <span class="info-value">v1.0.0</span>
+                        </div>
+                        
+                        <div class="info-item">
+                            <span class="info-label">Python版本</span>
+                            <span class="info-value">3.8+</span>
+                        </div>
+                        
+                        <div class="info-item">
+                            <span class="info-label">Flask版本</span>
+                            <span class="info-value">2.0+</span>
+                        </div>
+                        
+                        <div class="info-item">
+                            <span class="info-label">数据库状态</span>
+                            <span class="info-value" id="db-status">未连接</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="author-info">
+                    <img src="{{ url_for('static', filename='author_avatar.jpg') }}" alt="作者头像" class="author-avatar">
+                    <span class="author-name">项目贡献者</span>
+                    <div class="author-tooltip">
+                        <div class="author-tooltip-name">Rosmontis_Cloud ☁</div>
+                        <div class="author-tooltip-subtitle">Project Coded With AI Assistant</div>
+                    </div>
+                </div>
+                <p>© 2026 IndieMicro. All rights reserved.</p>
+                <p>LIN协议数据处理系统 - 专业、高效、可靠</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 连接测试结果弹窗 -->
+    <div id="connection-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>连接测试结果</h3>
+                <button id="close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="connection-result" class="connection-result"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
